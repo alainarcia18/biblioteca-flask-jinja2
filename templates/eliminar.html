@@ -1,0 +1,56 @@
+{% extends "base.html" %}
+{% from "macros.html" import render_estado_badge %}
+
+{% block title %}Confirmar Eliminación | Biblioteca Personal{% endblock %}
+
+{% block content %}
+<section class="page-header">
+    <div>
+        <h1>Confirmar eliminación</h1>
+        <p class="subtitle">Revisa los datos del libro antes de eliminarlo permanentemente.</p>
+    </div>
+    <a href="{{ url_for('index') }}" class="btn btn-secondary">Volver al listado</a>
+</section>
+
+<section class="card card-danger">
+    <div class="confirm-banner">
+        <strong>Atención:</strong> Esta acción no se puede deshacer. El registro se eliminará de forma definitiva.
+    </div>
+
+    <dl class="detail-list">
+        <div class="detail-row">
+            <dt>ID</dt>
+            <dd>#{{ libro.id }}</dd>
+        </div>
+        <div class="detail-row">
+            <dt>Título</dt>
+            <dd>{{ libro.titulo }}</dd>
+        </div>
+        <div class="detail-row">
+            <dt>Autor</dt>
+            <dd>{{ libro.autor }}</dd>
+        </div>
+        <div class="detail-row">
+            <dt>Género</dt>
+            <dd>{{ libro.genero }}</dd>
+        </div>
+        <div class="detail-row">
+            <dt>Año</dt>
+            <dd>{{ libro.anio if libro.anio else 'No especificado' }}</dd>
+        </div>
+        <div class="detail-row">
+            <dt>ISBN</dt>
+            <dd>{{ libro.isbn if libro.isbn else 'No especificado' }}</dd>
+        </div>
+        <div class="detail-row">
+            <dt>Estado</dt>
+            <dd>{{ render_estado_badge(libro.estado) }}</dd>
+        </div>
+    </dl>
+
+    <form method="POST" action="{{ url_for('eliminar_libro', book_id=libro.id) }}" class="form-actions">
+        <a href="{{ url_for('index') }}" class="btn btn-secondary">Cancelar</a>
+        <button type="submit" class="btn btn-danger">Sí, eliminar libro</button>
+    </form>
+</section>
+{% endblock %}

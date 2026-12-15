@@ -1,0 +1,18 @@
+{% extends "base.html" %}
+{% from "macros.html" import render_libro_form %}
+
+{% block title %}Agregar Libro | Biblioteca Personal{% endblock %}
+
+{% block content %}
+<section class="page-header">
+    <div>
+        <h1>Agregar nuevo libro</h1>
+        <p class="subtitle">Completa los datos para registrar un nuevo ejemplar en la biblioteca.</p>
+    </div>
+    <a href="{{ url_for('index') }}" class="btn btn-secondary">Volver al listado</a>
+</section>
+
+<section class="card">
+    {{ render_libro_form(url_for('agregar_libro'), 'Guardar libro', libro, estados_validos) }}
+</section>
+{% endblock %}

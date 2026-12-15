@@ -1,0 +1,143 @@
+{# Macros reutilizables de Jinja2 para evitar duplicación de código HTML #}
+
+{% macro render_estado_badge(estado) %}
+    {% if estado == 'Leído' %}
+        <span class="badge badge-leido">{{ estado }}</span>
+    {% elif estado == 'En lectura' %}
+        <span class="badge badge-lectura">{{ estado }}</span>
+    {% else %}
+        <span class="badge badge-pendiente">{{ estado or 'Pendiente' }}</span>
+    {% endif %}
+{% endmacro %}
+
+
+{% macro render_libro_form(action_url, submit_label, libro={}, estados_validos=()) %}
+<form method="POST" action="{{ action_url }}" class="book-form" novalidate>
+    <div class="form-grid">
+        <div class="form-group">
+            <label for="titulo">Título <span class="required">*</span></label>
+            <input
+                type="text"
+                id="titulo"
+                name="titulo"
+                value="{{ libro.get('titulo', '') }}"
+                placeholder="Ej. Cien años de soledad"
+                required
+                maxlength="160"
+            >
+        </div>
+
+        <div class="form-group">
+            <label for="autor">Autor <span class="required">*</span></label>
+            <input
+                type="text"
+                id="autor"
+                name="autor"
+                value="{{ libro.get('autor', '') }}"
+                placeholder="Ej. Gabriel García Márquez"
+                required
+                maxlength="120"
+            >
+        </div>
+
+        <div class="form-group">
+            <label for="genero">Género <span class="required">*</span></label>
+            <input
+                type="text"
+                id="genero"
+                name="genero"
+                value="{{ libro.get('genero', '') }}"
+                placeholder="Ej. Realismo mágico, Ciencia ficción, Técnico"
+                required
+                maxlength="80"
+            >
+        </div>
+
+        <div class="form-group">
+            <label for="estado">Estado de lectura <span class="required">*</span></label>
+            <select id="estado" name="estado" required>
+                {% set estado_actual = libro.get('estado', 'Pendiente') %}
+                {% for opcion in estados_validos %}
+                    <option value="{{ opcion }}" {% if estado_actual == opcion %}selected{% endif %}>
+                        {{ opcion }}
+                    </option>
+                {% endfor %}
+            </select>
+        </div>
+
+        <div class="form-group">
+            <label for="anio">Año de publicación</label>
+            <input
+                type="number"
+                id="anio"
+                name="anio"
+                value="{{ libro.get('anio', '') }}"
+                placeholder="Ej. 1967"
+                min="1000"
+                max="2100"
+            >
+        </div>
+
+        <div class="form-group">
+            <label for="isbn">ISBN (opcional)</label>
+            <input
+                type="text"
+                id="isbn"
+                name="isbn"
+                value="{{ libro.get('isbn', '') }}"
+                placeholder="Ej. 978-0307474728"
+                maxlength="32"
+            >
+        </div>
+    </div>
+
+    <div class="form-actions">
+        <a href="{{ url_for('index') }}" class="btn btn-secondary">Cancelar</a>
+        <button type="submit" class="btn btn-primary">{{ submit_label }}</button>
+    </div>
+</form>
+{% endmacro %}
+
+
+{% macro render_tabla_libros(libros) %}
+<div class="table-wrapper">
+    <table class="books-table">
+        <thead>
+            <tr>
+                <th>ID</th>
+                <th>Título</th>
+                <th>Autor</th>
+                <th>Género</th>
+                <th>Año</th>
+                <th>Estado</th>
+                <th class="col-actions">Acciones</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for libro in libros %}
+                <tr>
+                    <td class="col-id">#{{ libro.id }}</td>
+                    <td class="col-title">
+                        <strong>{{ libro.titulo }}</strong>
+                        {% if libro.isbn %}
+                            <span class="subtext">ISBN: {{ libro.isbn }}</span>
+                        {% endif %}
+                    </td>
+                    <td>{{ libro.autor }}</td>
+                    <td>{{ libro.genero }}</td>
+                    <td>{{ libro.anio if libro.anio else '—' }}</td>
+                    <td>{{ render_estado_badge(libro.estado) }}</td>
+                    <td class="col-actions">
+                        <a href="{{ url_for('editar_libro', book_id=libro.id) }}" class="btn btn-sm btn-outline">
+                            Editar
+                        </a>
+                        <a href="{{ url_for('eliminar_libro', book_id=libro.id) }}" class="btn btn-sm btn-danger-outline">
+                            Eliminar
+                        </a>
+                    </td>
+                </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+</div>
+{% endmacro %}

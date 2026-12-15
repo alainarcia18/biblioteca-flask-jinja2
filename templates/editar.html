@@ -1,0 +1,18 @@
+{% extends "base.html" %}
+{% from "macros.html" import render_libro_form %}
+
+{% block title %}Editar Libro #{{ libro.id }} | Biblioteca Personal{% endblock %}
+
+{% block content %}
+<section class="page-header">
+    <div>
+        <h1>Actualizar libro #{{ libro.id }}</h1>
+        <p class="subtitle">Modifica la información de <strong>{{ libro.titulo }}</strong> y guarda los cambios.</p>
+    </div>
+    <a href="{{ url_for('index') }}" class="btn btn-secondary">Volver al listado</a>
+</section>
+
+<section class="card">
+    {{ render_libro_form(url_for('editar_libro', book_id=libro.id), 'Actualizar libro', libro, estados_validos) }}
+</section>
+{% endblock %}

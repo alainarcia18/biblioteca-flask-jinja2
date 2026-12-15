@@ -1,0 +1,56 @@
+{% extends "base.html" %}
+{% from "macros.html" import render_tabla_libros %}
+
+{% block title %}Listado de Libros | Biblioteca Personal{% endblock %}
+
+{% block content %}
+<section class="page-header">
+    <div>
+        <h1>Mi Biblioteca Personal</h1>
+        <p class="subtitle">Gestiona tu colección de libros con vistas dinámicas generadas en Jinja2.</p>
+    </div>
+    <div class="header-actions">
+        <a href="{{ url_for('buscar_libros') }}" class="btn btn-secondary">Buscar</a>
+        <a href="{{ url_for('agregar_libro') }}" class="btn btn-primary">+ Agregar libro</a>
+    </div>
+</section>
+
+<section class="stats-grid" aria-label="Resumen de biblioteca">
+    <article class="stat-card">
+        <span class="stat-label">Total de libros</span>
+        <strong class="stat-value">{{ estadisticas.total }}</strong>
+    </article>
+    <article class="stat-card stat-leido">
+        <span class="stat-label">Leídos</span>
+        <strong class="stat-value">{{ estadisticas.leidos }}</strong>
+    </article>
+    <article class="stat-card stat-lectura">
+        <span class="stat-label">En lectura</span>
+        <strong class="stat-value">{{ estadisticas.en_lectura }}</strong>
+    </article>
+    <article class="stat-card stat-pendiente">
+        <span class="stat-label">Pendientes</span>
+        <strong class="stat-value">{{ estadisticas.pendientes }}</strong>
+    </article>
+</section>
+
+<section class="card">
+    <div class="card-header">
+        <h2>Catálogo registrado</h2>
+        <form action="{{ url_for('buscar_libros') }}" method="GET" class="quick-search">
+            <input type="text" name="q" placeholder="Búsqueda rápida por título, autor o género...">
+            <button type="submit" class="btn btn-sm btn-primary">Buscar</button>
+        </form>
+    </div>
+
+    {% if libros %}
+        {{ render_tabla_libros(libros) }}
+    {% else %}
+        <div class="empty-state">
+            <h3>Aún no hay libros en tu biblioteca</h3>
+            <p>Agrega tu primer libro para comenzar a organizar tus lecturas.</p>
+            <a href="{{ url_for('agregar_libro') }}" class="btn btn-primary">Agregar primer libro</a>
+        </div>
+    {% endif %}
+</section>
+{% endblock %}
